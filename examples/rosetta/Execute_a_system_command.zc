@@ -5,8 +5,12 @@ import "std/process.zc"
 fn main() {
     let info = SysInfo::get_uname();
     let is_windows = strcmp(info.sysname.c_str(), "Windows") == 0;
-    let cmd = is_windows ? "dir" : "ls";
-    let exit_code = Command::new(cmd).status();
+    // `dir` is a command of cmd.exe, not a program: Command runs a program, without a shell.
+    let cmd = Command::new(is_windows ? "cmd" : "ls");
+    if is_windows {
+        cmd.arg("/c").arg("dir");
+    }
+    let exit_code = cmd.status();
     if exit_code {
         println(f"Command failed with code {exit_code}");
     }
